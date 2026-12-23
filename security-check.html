@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One-Click Security Check</title>
+<meta name="description" content="Free outside-in check of a business domain: email protection (SPF, DKIM, DMARC), DNS safety and HTTPS. Public information only, nothing is scanned.">
+<style>
+:root{--navy:#16212c;--amber:#0d6e6a;--bg:#f5f7fa;--card:#fff;--ink:#1b2430;--muted:#5b6675;--line:#dfe4ea;--pass:#1f8a4c;--warn:#b7791f;--fail:#c0392b;--info:#2f6fab}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--navy);color:#fff;padding:40px 16px 56px;text-align:center}
+header h1{margin:0 0 8px;font-size:clamp(26px,5vw,38px)}
+header a.back{display:inline-block;margin-bottom:14px;color:#9fd9d2;font-size:14px;text-decoration:none}
+header p{margin:0 auto;max-width:620px;color:#c9d6e3}
+main{max-width:820px;margin:-32px auto 40px;padding:0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:18px;box-shadow:0 2px 8px rgba(18,48,79,.06)}
+form{display:flex;gap:10px;flex-wrap:wrap}
+input{flex:1 1 240px;font:inherit;padding:12px 14px;border:1px solid #b9c3cf;border-radius:8px}
+button{font:inherit;font-weight:600;padding:12px 22px;border:0;border-radius:8px;background:var(--amber);color:#fff;cursor:pointer}
+button:disabled{opacity:.6;cursor:wait}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--navy);padding:8px 14px;font-weight:500}
+.small{font-size:14px;color:var(--muted)}
+.err{color:var(--fail);margin-top:10px}
+.summary{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.grade{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font-size:34px;font-weight:800;color:#fff;flex:none}
+.row{display:grid;grid-template-columns:96px 1fr;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.badge{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;border-radius:999px;padding:4px 0;text-align:center;color:#fff;height:fit-content}
+.pass{background:var(--pass)}.warn{background:var(--warn)}.fail{background:var(--fail)}.info{background:var(--info)}.wait{background:#9aa5b1}
+.row h3{margin:0 0 2px;font-size:16px}
+.row p{margin:0;color:var(--muted);font-size:14px}
+code{font-size:12.5px;background:#eef1f5;padding:2px 5px;border-radius:4px;word-break:break-all}
+.cmp{width:100%;border-collapse:collapse;font-size:14px}
+.cmp th,.cmp td{text-align:left;padding:8px;border-top:1px solid var(--line);vertical-align:top}
+.cmp th{color:var(--navy)}
+.y{color:var(--pass);font-weight:700}.n{color:var(--muted)}
+h2{color:var(--navy);margin:0 0 10px;font-size:20px}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:0 16px 30px}
+@media(max-width:520px){.row{grid-template-columns:1fr}.badge{width:84px}}
+@media print{header,form,.noprint{display:none}main{margin:0}.card{box-shadow:none}}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="/">&larr; GS Solutions portfolio</a>
+  <h1>One-Click Security Check</h1>
+  <p>Type a business domain and see how well its email and website are protected from the outside. Public information only. Nothing is scanned or logged in to.</p>
+</header>
+<main>
+  <section class="card">
+    <form id="f">
+      <input id="d" placeholder="example.com" autocomplete="off" spellcheck="false" aria-label="Domain to check">
+      <button id="go">Check it</button>
+    </form>
+    <div id="msg" class="err" role="alert"></div>
+    <p class="small">Uses public DNS lookups (Google / Cloudflare DNS over HTTPS) right in your browser. Nothing is sent to or stored by this site.</p>
+  </section>
+
+  <section id="out" class="card" hidden>
+    <div class="summary">
+      <div id="grade" class="grade wait">…</div>
+      <div>
+        <h2 id="title" style="margin:0"></h2>
+        <div id="sub" class="small"></div>
+        <div class="noprint" style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="ghost" id="copy" type="button">Copy link</button>
+          <button class="ghost" type="button" onclick="print()">Print / save PDF</button>
+        </div>
+      </div>
+    </div>
+    <div id="rows" style="margin-top:14px"></div>
+  </section>
+
+  <section class="card">
+    <h2>One click vs. the full Health Check</h2>
+    <p class="small">A web page can only see what the whole internet can see. The full IT Health Check runs a PowerShell kit on the client's own PCs (with written permission) and produces a detailed report.</p>
+    <table class="cmp">
+      <tr><th>What gets checked</th><th>One click</th><th>Full Health Check</th></tr>
+      <tr><td>Email spoofing protection (SPF, DKIM, DMARC)</td><td class="y">Yes</td><td class="y">Yes</td></tr>
+      <tr><td>DNS safety (DNSSEC, CAA), HTTPS works</td><td class="y">Yes</td><td class="y">Yes</td></tr>
+      <tr><td>Website security headers, certificate expiry</td><td class="n">No (browsers block it)</td><td class="y">Yes</td></tr>
+      <tr><td>Windows updates, antivirus, firewall, disk encryption</td><td class="n">No</td><td class="y">Yes</td></tr>
+      <tr><td>Backups, admin accounts, Microsoft 365 settings</td><td class="n">No</td><td class="y">Yes</td></tr>
+      <tr><td>Plain-English report with a fix list</td><td class="n">Summary only</td><td class="y">Yes</td></tr>
+    </table>
+  </section>
+</main>
+<footer>Live portfolio demo · <a href="/" style="color:inherit">GS Solutions</a> · gssolutions.co</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+const TYPES={A:1,CNAME:5,MX:15,TXT:16,AAAA:28,CAA:257};
+const BAD_TLD=/\.(local|lan|corp|home|internal|intranet|localdomain|test|example|invalid|localhost)$/i;
+
+async function doh(name,type){
+  const urls=[`https://dns.google/resolve?name=${encodeURIComponent(name)}&type=${type}&do=1`,
+              `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(name)}&type=${type}&do=1`];
+  for(const u of urls){
+    try{
+      const r=await fetch(u,{headers:{accept:'application/dns-json'}});
+      if(r.ok) return await r.json();
+    }catch(e){}
+  }
+  throw new Error('DNS lookup failed');
+}
+const ans=(j,type)=>(j.Answer||[]).filter(a=>a.type===TYPES[type]).map(a=>a.data.replace(/^"|"$/g,'').replace(/"\s*"/g,''));
+const txt=async n=>ans(await doh(n,'TXT'),'TXT');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function clean(v){
+  v=v.trim().toLowerCase().replace(/^[a-z]+:\/\//,'').replace(/[\/?#].*$/,'').replace(/:\d+$/,'').replace(/^www\./,'').replace(/\.$/,'');
+  if(v.includes('@')) v=v.split('@').pop();
+  return v;
+}
+function validate(d){
+  if(!d) return 'Type a domain, like yourbusiness.com.';
+  if(!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(d)) return 'That does not look like a public domain. Try something like yourbusiness.com.';
+  if(BAD_TLD.test(d)) return `"${d}" is an internal network name, not a public domain. Use the domain in your email address or website instead.`;
+  return '';
+}
+
+async function hasHttps(host){
+  const c=new AbortController();const t=setTimeout(()=>c.abort(),8000);
+  try{await fetch('https://'+host+'/',{mode:'no-cors',cache:'no-store',signal:c.signal});return true}
+  catch(e){return false}finally{clearTimeout(t)}
+}
+
+const checks=[
+ {id:'exists',name:'Domain is live',w:0,run:async d=>{
+   const j=await doh(d,'A'); const m=await doh(d,'MX');
+   if(j.Status===3) return ['fail','This domain does not exist in public DNS.',true];
+   const a=ans(j,'A'),mx=ans(m,'MX');
+   return ['pass',`Website address ${a[0]||'(none)'}; ${mx.length?mx.length+' mail server(s): <code>'+esc(mx.map(x=>x.split(' ').pop().replace(/\.$/,'')).join(', '))+'</code>':'no mail servers listed'}.`];
+ }},
+ {id:'spf',name:'SPF (who may send your email)',w:20,run:async d=>{
+   const s=(await txt(d)).filter(x=>/^v=spf1/i.test(x));
+   if(!s.length) return ['fail','No SPF record. Anyone can claim to send email as this domain.'];
+   if(s.length>1) return ['fail','More than one SPF record. Receivers treat that as broken.'];
+   const r=s[0];
+   if(/[+?]all\b/.test(r)||!/all\b/.test(r)) return ['warn',`SPF found but it does not block strangers: <code>${esc(r)}</code>`];
+   return [/-all\b/.test(r)?'pass':'pass',`<code>${esc(r)}</code>`];
+ }},
+ {id:'dmarc',name:'DMARC (what to do with fakes)',w:30,run:async d=>{
+   const s=(await txt('_dmarc.'+d)).filter(x=>/^v=dmarc1/i.test(x));
+   if(!s.length) return ['fail','No DMARC record. Fake emails using this name are not stopped or reported.'];
+   const p=(s[0].match(/\bp=(\w+)/i)||[])[1]||'none';
+   if(/reject|quarantine/i.test(p)) return ['pass',`Policy <b>${esc(p)}</b>. Fakes are blocked or sent to junk. <code>${esc(s[0])}</code>`];
+   return ['warn',`Policy is <b>none</b> (monitor only). Fakes are still delivered. <code>${esc(s[0])}</code>`];
+ }},
+ {id:'dkim',name:'DKIM (email signature)',w:20,run:async d=>{
+   const sels=['selector1','selector2','google','default','k1','s1','s2','dkim','mail','smtp','mx'];
+   const found=[];let errs=0;
+   await Promise.all(sels.map(async s=>{
+     const j=await doh(`${s}._domainkey.${d}`,'TXT').catch(()=>({err:1}));
+     if(j.err) errs++;
+     if((j.Answer||[]).some(a=>/p=/.test(a.data)||a.type===5)) found.push(s);
+   }));
+   if(!found.length&&errs===sels.length) throw new Error('dns');
+   if(found.length) return ['pass',`Signing key found: <code>${found.join(', ')}</code>`];
+   return ['warn','No signing key at the common names. It may use a custom name, so the full check confirms this.'];
+ }},
+ {id:'https',name:'HTTPS website',w:15,run:async d=>{
+   const [a,b]=await Promise.all([hasHttps(d),hasHttps('www.'+d)]);
+   if(a||b) return ['pass',`Secure connection works on ${[a&&d,b&&'www.'+d].filter(Boolean).join(' and ')}.`];
+   return ['fail','Could not open a secure (https) connection to the website.'];
+ }},
+ {id:'dnssec',name:'DNSSEC (tamper-proof DNS)',w:10,run:async d=>{
+   const j=await doh(d,'A');
+   return j.AD?['pass','DNS answers are signed and verified.']:['info','Not turned on. Nice to have, common gap for small businesses.'];
+ }},
+ {id:'caa',name:'CAA (who may issue certificates)',w:5,run:async d=>{
+   const c=ans(await doh(d,'CAA'),'CAA');
+   return c.length?['pass',`<code>${esc(c.join(' | '))}</code>`]:['info','No CAA record. Any certificate company could issue one for this domain.'];
+ }},
+];
+const SCORE={pass:1,warn:.5,fail:0,info:.6};
+
+async function run(d){
+  $('out').hidden=false;$('title').textContent=d;$('sub').textContent='Checking…';
+  $('grade').className='grade wait';$('grade').textContent='…';
+  $('rows').innerHTML=checks.map(c=>`<div class="row" id="r-${c.id}"><span class="badge wait">…</span><div><h3>${c.name}</h3><p>Checking…</p></div></div>`).join('');
+  let pts=0,max=0,dead=false,failed=0;
+  await Promise.all(checks.map(async c=>{
+    let r;try{r=await c.run(d)}catch(e){r=['wait','Could not check right now. Try again in a minute.'];failed++}
+    if(r[2]) dead=true;
+    const el=$('r-'+c.id);
+    el.querySelector('.badge').className='badge '+r[0];el.querySelector('.badge').textContent={info:'note',wait:'n/a'}[r[0]]||r[0];
+    el.querySelector('p').innerHTML=r[1];
+    if(c.w&&r[0]!=='wait'){max+=c.w;pts+=c.w*SCORE[r[0]]}
+  }));
+  if(failed>1){$('grade').className='grade wait';$('grade').textContent='?';$('sub').textContent='Public DNS could not be reached from this browser (a firewall or ad blocker may block it). Try again or from another network.';return}
+  const pct=dead?0:Math.round(pts/max*100);
+  const [g,cls,words]=pct>=90?['A','pass','Strong']:pct>=75?['B','pass','Good']:pct>=55?['C','warn','Fair']:pct>=35?['D','fail','Needs attention']:['F','fail','At risk'];
+  $('grade').className='grade '+cls;$('grade').textContent=g;
+  $('sub').textContent=`${words} · ${pct}/100 · checked ${new Date().toLocaleString()}`;
+}
+
+$('f').addEventListener('submit',async e=>{
+  e.preventDefault();const d=clean($('d').value);const m=validate(d);
+  $('msg').textContent=m;if(m) return;
+  $('d').value=d;history.replaceState(null,'','?d='+encodeURIComponent(d));
+  $('go').disabled=true;try{await run(d)}finally{$('go').disabled=false}
+});
+$('copy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(location.href);$('copy').textContent='Link copied'};
+const q=new URLSearchParams(location.search).get('d');
+if(q){$('d').value=q;$('f').requestSubmit()}
+</script>
+</body>
+</html>

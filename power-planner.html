@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power and Outage Planner</title>
+<meta name="description" content="List the equipment in an office or server closet and see how much power it should draw, what size UPS it needs, whether a circuit is overloaded, and what goes dark if a breaker trips.">
+<style>
+:root{--navy:#16212c;--acc:#0d6e6a;--acc-soft:#e3f2f0;--bg:#f5f7fa;--card:#fff;--ink:#1b2430;--muted:#5b6675;--line:#dfe4ea;--pass:#1f8a4c;--warn:#b7791f;--fail:#c0392b;--dark:#2b3440}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--navy);color:#fff;padding:36px 16px 56px;text-align:center}
+header a.back{display:inline-block;margin-bottom:14px;color:#9fd9d2;font-size:14px;text-decoration:none}
+header h1{margin:0 0 8px;font-size:clamp(26px,5vw,38px)}
+header p{margin:0 auto;max-width:640px;color:#c9d6e3}
+main{max-width:1060px;margin:-32px auto 40px;padding:0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:18px;box-shadow:0 2px 8px rgba(18,48,79,.06)}
+h2{color:var(--navy);margin:0 0 4px;font-size:19px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 12px}
+.tw{overflow-x:auto;margin:0 -4px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em;font-weight:600;padding:6px 4px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:5px 4px;border-bottom:1px solid #eef1f5;vertical-align:middle}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+input,select{font:inherit;font-size:14px;padding:6px 8px;border:1px solid #c5cdd6;border-radius:6px;background:#fff;color:var(--ink);width:100%}
+input[type=number]{width:64px}
+select.dev{min-width:170px}
+.ckt{width:70px}
+button{font:inherit;font-weight:600;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--navy);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button.x{border:0;background:none;color:var(--muted);font-size:18px;padding:2px 8px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.stat{border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.stat .k{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:600}
+.stat .v{font-size:26px;font-weight:800;color:var(--navy);line-height:1.2;font-variant-numeric:tabular-nums}
+.stat .s{font-size:13px;color:var(--muted)}
+.bar{height:10px;border-radius:999px;background:#e9edf1;overflow:hidden;margin:6px 0 2px}
+.bar i{display:block;height:100%;border-radius:999px}
+.ok{background:var(--pass)}.wn{background:var(--warn)}.bd{background:var(--fail)}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;color:#fff}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:820px){.row2{grid-template-columns:1fr}}
+.dev-list{list-style:none;margin:8px 0 0;padding:0}
+.dev-list li{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #eef1f5;font-size:14px}
+.dark{color:var(--fail);font-weight:700}.batt{color:var(--warn);font-weight:700}.fine{color:var(--pass);font-weight:700}
+.alert{border-left:4px solid var(--fail);background:#fdf1ef;padding:10px 12px;border-radius:6px;margin-top:10px;font-size:14px}
+.note{border-left:4px solid var(--acc);background:var(--acc-soft);padding:10px 12px;border-radius:6px;margin-top:10px;font-size:14px}
+.small{font-size:13px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:0 16px 30px}
+footer a{color:inherit}
+@media print{header a.back,.tools,button.x,.noprint{display:none}main{margin:0}.card{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="/">&larr; GS Solutions portfolio</a>
+  <h1>Power and Outage Planner</h1>
+  <p>List the equipment in an office or server closet. See how much power it should use, what size battery backup (UPS) it needs, whether a circuit is overloaded, and what goes dark if a breaker trips.</p>
+</header>
+<main>
+  <section class="card">
+    <h2>1. Equipment</h2>
+    <p class="sub">Pick each device, how many, which breaker it's plugged into, and whether it's on a UPS. Wattages are typical ranges, so change them if you know the real numbers from the label or a watt meter.</p>
+    <div class="tw"><table id="tbl">
+      <thead><tr><th>Device</th><th>Qty</th><th>Idle W</th><th>Typical W</th><th>Max W</th><th>Breaker</th><th>On UPS</th><th class="n">Typical total</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <div class="tools">
+      <button class="pri" id="add" type="button">+ Add device</button>
+      <button id="demo" type="button">Load sample office</button>
+      <button id="clear" type="button">Clear all</button>
+      <span style="flex:1"></span>
+      <label class="small" style="display:flex;align-items:center;gap:6px">Cost per kWh $<input id="rate" type="number" step="0.01" min="0" value="0.12" style="width:72px"></label>
+      <label class="small" style="display:flex;align-items:center;gap:6px">Volts<select id="volts" style="width:80px"><option>120</option><option>230</option></select></label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>2. What this setup should draw</h2>
+    <p class="sub">If a watt meter shows far more than the typical number, something is wrong, such as a failing power supply, a fan stuck on high, or a device that never sleeps.</p>
+    <div class="grid" id="totals"></div>
+  </section>
+
+  <div class="row2">
+    <section class="card">
+      <h2>3. UPS sizing</h2>
+      <p class="sub">Sized for max load plus 25% headroom so the UPS runs at 80% or less. Runtime is an estimate at typical load.</p>
+      <div id="ups"></div>
+    </section>
+    <section class="card">
+      <h2>4. Breaker load</h2>
+      <p class="sub">A breaker should carry no more than 80% of its rating for steady loads.</p>
+      <div id="ckts"></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>5. What goes dark if a breaker trips?</h2>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><label for="trip" class="small">Breaker that trips:</label><select id="trip" style="width:auto;min-width:140px"></select></div>
+    <div id="impact"></div>
+  </section>
+
+  <section class="card noprint">
+    <div class="tools" style="margin:0"><button type="button" id="share">Copy share link</button><button type="button" onclick="print()">Print / save PDF</button></div>
+    <p class="small" style="margin:10px 0 0">Everything runs in your browser. Nothing is sent anywhere. The share link holds your list in the address itself.</p>
+  </section>
+</main>
+<footer>Live portfolio demo · <a href="/">GS Solutions</a> · gssolutions.co</footer>
+
+<script>
+// Device library: [name, idle, typical, max, network-critical?, ups-ok?]
+const LIB=[
+ ['Desktop PC',30,70,150],['Laptop on dock',10,30,65],['Monitor 24"',12,20,30],['Monitor 27"',18,28,40],
+ ['Server, 1U rack',110,200,350],['Server, tower',70,140,300],['NAS, 4-bay',25,40,60],
+ ['Firewall / router',10,15,25,1],['Internet modem / ONT',8,12,15,1],['Switch, 8-port',4,7,12,1],['Switch, 24-port',15,25,40,1],
+ ['Switch, 24-port PoE',30,120,420,1],['Wi-Fi access point',6,10,15,1],['VoIP phone',3,4,6],['Security camera',4,6,9],['NVR (camera recorder)',20,35,50],
+ ['Laser printer',8,30,600,0,0],['Inkjet / MFP',4,15,40],['Mini fridge',0,60,150,0,0],['Space heater',0,1200,1500,0,0],['Custom device',0,0,0]
+];
+const UPS=[[600,360,90],[900,540,130],[1000,600,150],[1500,900,240],[1500,1350,250],[2200,1980,400],[3000,2700,600]]; // VA, W, battery Wh (approx line-interactive / pure-sine)
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let rows=[];
+
+const DEMO=[
+ ['Firewall / router',1,'B14','UPS-1'],['Internet modem / ONT',1,'B14','UPS-1'],['Switch, 24-port PoE',1,'B14','UPS-1'],['Server, tower',1,'B14','UPS-1'],['NAS, 4-bay',1,'B14','UPS-1'],
+ ['Wi-Fi access point',2,'B14','UPS-1'],['VoIP phone',6,'B14','UPS-1'],['Security camera',4,'B14','UPS-1'],['NVR (camera recorder)',1,'B14','UPS-1'],
+ ['Desktop PC',4,'B16',''],['Monitor 24"',6,'B16',''],['Laptop on dock',2,'B18',''],['Monitor 27"',2,'B18',''],['Laser printer',1,'B18',''],['Mini fridge',1,'B18','']
+];
+function libRow(name,qty,ckt,ups){const d=LIB.find(x=>x[0]===name)||LIB[LIB.length-1];return {name:d[0],qty,idle:d[1],typ:d[2],max:d[3],ckt,ups,net:!!d[4],upsOk:d[5]!==0}}
+function loadDemo(){rows=DEMO.map(r=>libRow(...r))}
+
+function renderTable(){
+  const tb=$('tbl').tBodies[0];
+  tb.innerHTML=rows.map((r,i)=>`<tr>
+   <td><select class="dev" data-i="${i}" data-f="name">${LIB.map(d=>`<option${d[0]===r.name?' selected':''}>${esc(d[0])}</option>`).join('')}</select></td>
+   <td><input type="number" min="0" data-i="${i}" data-f="qty" value="${r.qty}"></td>
+   <td><input type="number" min="0" data-i="${i}" data-f="idle" value="${r.idle}"></td>
+   <td><input type="number" min="0" data-i="${i}" data-f="typ" value="${r.typ}"></td>
+   <td><input type="number" min="0" data-i="${i}" data-f="max" value="${r.max}"></td>
+   <td><input class="ckt" data-i="${i}" data-f="ckt" value="${esc(r.ckt)}" placeholder="B14"></td>
+   <td><select data-i="${i}" data-f="ups" style="width:96px"><option value="">No</option>${['UPS-1','UPS-2','UPS-3'].map(u=>`<option${u===r.ups?' selected':''}>${u}</option>`).join('')}</select></td>
+   <td class="n">${fmt(r.typ*r.qty)} W</td>
+   <td><button class="x" data-del="${i}" title="Remove" type="button">&times;</button></td></tr>`).join('')||'<tr><td colspan="9" class="small">No devices yet. Add one or load the sample office.</td></tr>';
+}
+const fmt=n=>Math.round(n).toLocaleString();
+const sum=(list,f)=>list.reduce((a,r)=>a+r[f]*r.qty,0);
+
+function calc(){
+  const V=+$('volts').value, rate=+$('rate').value||0;
+  const idle=sum(rows,'idle'),typ=sum(rows,'typ'),max=sum(rows,'max');
+  const kwh=w=>w*24*30.4/1000;
+  $('totals').innerHTML=[
+    ['Normal range',`${fmt(idle)}–${fmt(typ)} W`,'Idle to typical working load'],
+    ['Peak',`${fmt(max)} W`,`About ${(max/V).toFixed(1)} A at ${V} V`],
+    ['Per month',`${fmt(kwh(idle))}–${fmt(kwh(typ))} kWh`,'If left on 24/7'],
+    ['Power bill',`$${fmt(kwh(idle)*rate)}–$${fmt(kwh(typ)*rate)}`,`per month at $${rate.toFixed(2)}/kWh`]
+  ].map(([k,v,s])=>`<div class="stat"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join('');
+
+  // UPS
+  const groups={};rows.filter(r=>r.ups).forEach(r=>(groups[r.ups]=groups[r.ups]||[]).push(r));
+  const names=Object.keys(groups).sort();
+  $('ups').innerHTML=names.length?names.map(u=>{
+    const g=groups[u],m=sum(g,'max'),t=sum(g,'typ'),needW=m*1.25,needVA=needW/0.9;
+    const pick=UPS.find(([va,w])=>w>=needW&&va>=needVA);
+    const bad=g.filter(r=>!r.upsOk);
+    let html=`<div class="stat" style="margin-bottom:10px"><div class="k">${u} · ${g.reduce((a,r)=>a+ +r.qty,0)} devices</div>`;
+    if(pick){const [va,w,wh]=pick,load=m/w*100,rt=wh*0.85*0.8/Math.max(t,1)*60;
+      html+=`<div class="v">${va} VA / ${fmt(w)} W</div><div class="s">Peak ${fmt(m)} W, typical ${fmt(t)} W</div>
+      <div class="bar"><i class="${load>80?'bd':load>60?'wn':'ok'}" style="width:${Math.min(load,100)}%"></i></div>
+      <div class="s">Peak load ${Math.round(load)}% of the UPS · about <b>${rt<1?'<1':Math.round(rt)} min</b> on battery at typical load</div>`;
+    }else html+=`<div class="v" style="color:var(--fail)">Over 3000 VA</div><div class="s">Peak ${fmt(m)} W. Split these devices across two UPS units or use a rack UPS with extra battery packs.</div>`;
+    html+='</div>';
+    if(bad.length) html+=`<div class="alert"><b>Take ${bad.map(r=>esc(r.name)).join(', ')} off the UPS.</b> ${bad.some(r=>r.name==='Laser printer')?'A laser printer pulls several hundred watts while heating and can overload the UPS or drain it in minutes.':'It draws heavy power and will drain the battery fast.'}</div>`;
+    return html}).join(''):'<p class="small">Nothing is on a UPS yet. Set "On UPS" for the devices that must stay up.</p>';
+  const netNo=rows.filter(r=>r.net&&!r.ups);
+  if(netNo.length) $('ups').innerHTML+=`<div class="note">Put the ${netNo.map(r=>esc(r.name).toLowerCase()).join(', ')} on a UPS. Without the network gear, everything else on battery is cut off anyway.</div>`;
+
+  // Breakers
+  const ck={};rows.forEach(r=>{const k=(r.ckt||'Unknown').trim()||'Unknown';(ck[k]=ck[k]||[]).push(r)});
+  const keys=Object.keys(ck).sort();
+  $('ckts').innerHTML=keys.length?keys.map(k=>{
+    const m=sum(ck[k],'max'),t=sum(ck[k],'typ'),A=m/V,rating=V===120?15:16,cont=rating*0.8,pct=A/rating*100;
+    return `<div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(k)}</b><span class="small">${A.toFixed(1)} A peak · ${fmt(t)} W typical</span></div>
+    <div class="bar"><i class="${A>cont?'bd':pct>60?'wn':'ok'}" style="width:${Math.min(pct,100)}%"></i></div>
+    <div class="small">${A>cont?`<span class="dark">Over the safe limit</span> for a ${rating} A breaker (${cont} A). Move some devices or use a 20 A circuit.`:`${Math.round(pct)}% of a ${rating} A breaker`}</div></div>`}).join(''):'<p class="small">Add devices to see breaker load.</p>';
+
+  // Trip
+  const cur=$('trip').value;
+  $('trip').innerHTML=keys.map(k=>`<option${k===cur?' selected':''}>${esc(k)}</option>`).join('');
+  impact();
+}
+
+function impact(){
+  const k=$('trip').value;if(!k){$('impact').innerHTML='';return}
+  const hit=rows.filter(r=>((r.ckt||'Unknown').trim()||'Unknown')===k);
+  const darkNow=hit.filter(r=>!r.ups), onBatt=hit.filter(r=>r.ups);
+  // runtime per UPS fed by this breaker
+  const rt={};[...new Set(onBatt.map(r=>r.ups))].forEach(u=>{const g=rows.filter(r=>r.ups===u),m=sum(g,'max'),t=sum(g,'typ');const p=UPS.find(([va,w])=>w>=m*1.25&&va>=m*1.25/0.9);rt[u]=p?Math.round(p[2]*0.85*0.8/Math.max(t,1)*60):0});
+  const netDown=darkNow.some(r=>r.net);
+  const li=(r,cls,txt)=>`<li><span>${r.qty}× ${esc(r.name)}</span><span class="${cls}">${txt}</span></li>`;
+  let h=`<ul class="dev-list">${darkNow.map(r=>li(r,'dark','Off immediately')).join('')}${onBatt.map(r=>li(r,'batt',`On battery, about ${rt[r.ups]} min`)).join('')}</ul>`;
+  if(!hit.length) h='<p class="small">Nothing is on this breaker.</p>';
+  if(netDown) h+=`<div class="alert"><b>The network goes down.</b> Every computer, phone and camera loses the internet and the server, even on other circuits.</div>`;
+  else if(onBatt.length){const mn=Math.min(...Object.values(rt));h+=`<div class="note">The office keeps working on battery for about <b>${mn} minutes</b>. Reset the breaker or shut the server down cleanly before then. A UPS with a network card can do that automatically.</div>`}
+  $('impact').innerHTML=h;
+}
+
+function update(){calc();saveState()}
+function saveState(){try{localStorage.setItem('pp.rows',JSON.stringify(rows))}catch(e){}}
+function encode(){return btoa(unescape(encodeURIComponent(JSON.stringify(rows.map(r=>[r.name,r.qty,r.idle,r.typ,r.max,r.ckt,r.ups])))))}
+function decode(s){const a=JSON.parse(decodeURIComponent(escape(atob(s))));return a.map(([n,q,i,t,m,c,u])=>({...libRow(n,q,c,u),idle:i,typ:t,max:m}))}
+
+$('tbl').addEventListener('input',e=>{
+  const i=e.target.dataset.i,f=e.target.dataset.f;if(i==null)return;
+  if(f==='name'){const r=libRow(e.target.value,rows[i].qty,rows[i].ckt,rows[i].ups);rows[i]=r;renderTable();}
+  else rows[i][f]=['qty','idle','typ','max'].includes(f)?Math.max(0,+e.target.value||0):e.target.value;
+  if(f!=='name'&&f!=='ckt'&&f!=='ups'){const cell=e.target.closest('tr').cells[7];cell.textContent=fmt(rows[i].typ*rows[i].qty)+' W'}
+  update();
+});
+$('tbl').addEventListener('click',e=>{const d=e.target.dataset.del;if(d!=null){rows.splice(+d,1);renderTable();update()}});
+$('add').onclick=()=>{const last=rows[rows.length-1];rows.push(libRow('Desktop PC',1,last?last.ckt:'B1',''));renderTable();update()};
+$('demo').onclick=()=>{loadDemo();renderTable();update()};
+$('clear').onclick=()=>{rows=[];renderTable();update()};
+$('rate').oninput=calc;$('volts').onchange=calc;$('trip').onchange=impact;
+$('share').onclick=()=>{const u=location.href.split('#')[0]+'#d='+encode();try{navigator.clipboard.writeText(u)}catch(e){}history.replaceState(null,'',u);$('share').textContent='Link copied'};
+
+(function init(){
+  const m=location.hash.match(/#d=(.+)/);
+  if(m){try{rows=decode(m[1])}catch(e){loadDemo()}}
+  else{try{const s=JSON.parse(localStorage.getItem('pp.rows'));if(Array.isArray(s)&&s.length)rows=s;else loadDemo()}catch(e){loadDemo()}}
+  renderTable();calc();
+  const b=Object.keys(rows.reduce((a,r)=>(a[r.ckt]=1,a),{}));if(b.includes('B14')){$('trip').value='B14';impact()}
+})();
+</script>
+</body>
+</html>

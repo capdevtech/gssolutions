@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="Greg Simpson · GS Solutions">
+<meta property="og:description" content="IT leader with 15+ years running infrastructure, security and ERP, who still builds his own tools.">
+<meta property="og:image" content="https://gssolutions.co/img/og.jpg">
+<meta property="og:url" content="https://gssolutions.co/">
+<title>Greg Simpson · GS Solutions</title>
+<meta name="description" content="Greg Simpson: IT leader with 15+ years running infrastructure, security and ERP for a multi-division company, who still builds his own tools.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+img,video{max-width:100%}
+
+/* Layout: a working engineer's case-file binder. Narrow reading column, each project is a "case" with a spec strip, screenshot, and plain-English write-up. */
+:root{
+  --bg:#eef1f3;        /* cool paper */
+  --surface:#ffffff;
+  --ink:#16212c;       /* slate ink */
+  --muted:#5b6876;
+  --line:#d3d9df;
+  --accent:#0d6e6a;    /* signal teal: status-light green-blue */
+  --accent-ink:#ffffff;
+  --mark:#fff2c4;      /* to-do highlight for copy Greg still needs to supply */
+  --mark-line:#c99a12;
+  --f-display:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#11171d;--surface:#18212a;--ink:#e6ebef;--muted:#9aa7b3;--line:#2a3642;
+  --accent:#3fb8a9;--accent-ink:#0b1a19;--mark:#3a3110;--mark-line:#d9ad2b;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11171d;--surface:#18212a;--ink:#e6ebef;--muted:#9aa7b3;--line:#2a3642;
+  --accent:#3fb8a9;--accent-ink:#0b1a19;--mark:#3a3110;--mark-line:#d9ad2b;color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--f-body);margin:0}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.1}
+.label{font:500 12px/1.2 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.tbd{background:var(--mark);border-bottom:1.5px dashed var(--mark-line);padding:0 .2em}
+
+/* top bar */
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:20px;flex-wrap:wrap}
+.brand{font:800 18px/1 var(--f-display);letter-spacing:-.01em;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:10px}
+.brand i{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:7px;background:var(--ink);color:var(--bg);font:500 13px var(--f-mono);font-style:normal}
+nav{display:flex;gap:20px;flex-wrap:wrap}
+nav a{color:var(--muted);text-decoration:none;font-size:15px}
+nav a:hover{color:var(--ink)}
+
+/* hero */
+.hero{padding-block:56px 40px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:48px;align-items:end}
+.hero h1{font-size:clamp(40px,6.4vw,76px);font-weight:800;letter-spacing:-.03em}
+.hero h1 span{color:var(--accent)}
+.hero p{font-size:19px;color:var(--muted);max-width:34em;margin:20px 0 0}
+.status{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px;font:14px/1.9 var(--f-mono)}
+.status div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line)}
+.status div:last-child{border:0}
+.status b{font-weight:500;color:var(--ink)}
+.status span{color:var(--muted)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-right:8px;box-shadow:0 0 0 0 var(--accent);animation:ping 2.4s infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 55%,transparent)}70%,100%{box-shadow:0 0 0 8px transparent}}
+@media (prefers-reduced-motion:reduce){.dot{animation:none}}
+
+.cta{display:flex;gap:12px;margin-top:28px;flex-wrap:wrap}
+.btn{display:inline-block;padding:12px 20px;border-radius:8px;font-weight:600;text-decoration:none;font-size:15px}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{border:1px solid var(--line);color:var(--ink)}
+
+/* sections */
+section{padding-block:56px;border-top:1px solid var(--line)}
+.sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:36px}
+.sec-head h2{font-size:clamp(28px,3.6vw,40px);letter-spacing:-.02em}
+.sec-head p{color:var(--muted);margin:0;max-width:30em}
+
+/* case files */
+.case{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:40px;align-items:start;padding-block:40px}
+.case+.case{border-top:1px dashed var(--line)}
+.case:nth-of-type(even) .shot{order:-1}
+.case h3{font-size:30px;letter-spacing:-.02em;margin:8px 0 12px}
+.case .lead{font-size:18px;margin:0 0 16px}
+.case ul{margin:0 0 20px;padding-left:1.1em;color:var(--muted)}
+.case li{margin:4px 0}
+.case li b{color:var(--ink);font-weight:600}
+.spec{display:flex;flex-wrap:wrap;gap:6px}
+.spec span{font:500 12px/1 var(--f-mono);padding:6px 8px;border:1px solid var(--line);border-radius:5px;color:var(--muted);background:var(--surface)}
+.shot{margin:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface);box-shadow:0 18px 40px -24px rgba(16,30,45,.35)}
+.shot img{display:block;width:100%;height:auto}
+.shot figcaption{font:12px/1.4 var(--f-mono);color:var(--muted);padding:10px 14px;border-top:1px solid var(--line)}
+.case .num{font:500 13px var(--f-mono);color:var(--accent)}
+
+/* smaller work */
+.minor{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.tile .media{aspect-ratio:16/10;background:#0a1730;display:grid;place-items:center;overflow:hidden}
+.tile video,.tile .media img{width:100%;height:100%;object-fit:cover}
+.tile .body{padding:18px 20px 22px}
+.tile h3{font-size:20px;margin:6px 0 8px}
+.tile p{margin:0;color:var(--muted);font-size:15px}
+
+/* skills */
+.skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:28px}
+.skills h3{font:600 15px var(--f-body);margin-bottom:8px}
+.skills p{margin:0;color:var(--muted);font-size:15px}
+
+/* experience timeline */
+.timeline{display:grid;gap:0;max-width:860px}
+.row{display:grid;grid-template-columns:130px minmax(0,1fr);gap:24px;padding-block:18px;border-bottom:1px dashed var(--line)}
+.row .when{font:14px var(--f-mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.row h3{font:600 17px var(--f-body)}
+.row p{margin:4px 0 0;color:var(--muted);font-size:15px}
+
+/* ideas */
+.ideas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+.idea{border:1px solid var(--line);border-radius:10px;padding:20px;background:var(--surface)}
+.idea .state{font:500 11px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;padding:5px 7px;border-radius:4px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.idea h3{font-size:19px;margin:12px 0 6px}
+.idea p{margin:0;color:var(--muted);font-size:15px}
+
+/* contact */
+.contact{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:start}
+.contact h2{font-size:clamp(30px,4.4vw,48px);letter-spacing:-.02em}
+.contact p{color:var(--muted);font-size:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:22px;display:grid;gap:14px}
+.card div{display:grid;gap:2px}
+.card b{font:500 16px var(--f-mono);user-select:all;word-break:break-all}
+footer{padding-block:32px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+
+.stats{list-style:none;margin:0;padding:0 0 48px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.stats li{border-top:2px solid var(--ink);padding-top:12px;display:grid;gap:4px}
+.stats b{font:800 clamp(30px,4vw,44px)/1 var(--f-display);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stats span{color:var(--muted);font-size:14px}
+.wins{margin:12px 0 0;padding-left:1.1em;color:var(--muted);font-size:15px}
+.wins li{margin:6px 0}
+.wins b{color:var(--ink);font-weight:600}
+.legend{margin:0 0 0;padding:10px 14px;border:1px dashed var(--mark-line);background:var(--mark);border-radius:8px;font-size:14px}
+
+
+/* case studies */
+.studies{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px}
+.study{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:26px 26px 22px;display:flex;flex-direction:column;gap:14px}
+.study h3{font-size:24px;letter-spacing:-.02em}
+.study .lead{margin:0;font-size:17px}
+.study dl{margin:0;display:grid;gap:10px}
+.study dt{font:500 11px/1.2 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.study dd{margin:2px 0 0;color:var(--muted);font-size:15px}
+.study .more{margin-top:auto;font-weight:600;text-decoration:none}
+.study .more:hover{text-decoration:underline}
+
+/* architecture sketch (stands in for a screenshot) */
+.arch{padding:22px;display:grid;gap:12px;font:13px/1.35 var(--f-mono)}
+.arch .vnet{border:1.5px dashed var(--accent);border-radius:8px;padding:14px;display:grid;gap:10px}
+.arch .tier{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:stretch}
+.arch .box{border:1px solid var(--line);border-radius:6px;padding:10px;background:var(--bg)}
+.arch .box b{display:block;color:var(--ink);font-weight:500}
+.arch .box span{color:var(--muted);font-size:12px}
+.arch .flow{color:var(--accent);text-align:center;font-size:12px}
+.arch .rail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.arch .rail .box{background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
+@media (max-width:520px){.arch .tier,.arch .rail{grid-template-columns:minmax(0,1fr)}}
+
+@media (max-width:820px){
+  .hero,.case,.contact{grid-template-columns:minmax(0,1fr)}
+  .case:nth-of-type(even) .shot{order:0}
+  .hero{padding-block:36px 32px;gap:28px}
+  .row{grid-template-columns:minmax(0,1fr);gap:4px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <a class="brand" href="#top"><i>GS</i> GS Solutions</a>
+    <nav>
+      <a href="#case-studies">Case studies</a>
+      <a href="#projects">Projects</a>
+      <a href="#tools">Tools</a>
+      <a href="#experience">Experience</a>
+      <a href="#skills">Skills</a>
+      <a href="#ideas">Ideas</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <div class="hero" id="top">
+    <div>
+      <p class="label">Greg Simpson · IT leader &amp; builder · Arkansas</p>
+      <h1>Fifteen years running IT. Still building the tools <span>myself</span>.</h1>
+      <p>I directed infrastructure, security and ERP for a multi-division company that grew to 300+ users, with zero successful breaches. Today I run Capital Development Technologies, where I write the scanners, monitors and field apps I use on client sites.</p>
+      <div class="cta">
+        <a class="btn primary" href="#case-studies">See the work</a>
+        <a class="btn ghost" href="#contact">Get in touch</a>
+      </div>
+      <p style="margin-top:18px;font-size:15px">Need IT for your office? That's <a href="https://capital-tech.com" target="_blank" rel="noopener"><b>Capital Development Technologies</b></a>: security-first IT for small offices in Central Arkansas, with published prices.</p>
+    </div>
+    <div class="status" aria-label="Current status">
+      <div><span><i class="dot"></i>status</span><b>open to roles &amp; projects</b></div>
+      <div><span>last role</span><b>Director of IT</b></div>
+      <div><span>now</span><b>Owner, CDT</b></div>
+      <div><span>degree</span><b>B.S. MIS, UALR</b></div>
+      <div><span>location</span><b>Arkansas · remote OK</b></div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <ul class="stats" aria-label="Track record">
+    <li><b>15+</b><span>years leading IT</span></li>
+    <li><b>300+</b><span>users supported at peak</span></li>
+    <li><b>0</b><span>successful breaches</span></li>
+    <li><b>5 days</b><span>flood outage, zero data lost</span></li>
+  </ul>
+</div>
+
+<section id="case-studies">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Case studies</h2>
+      <p>Real problems from my years as Director of IT, and from the lab where I test everything before a client sees it: what broke, what I changed, and what it fixed. Full write-ups with diagrams are on GitHub.</p>
+    </div>
+    <div class="studies">
+
+      <article class="study">
+        <span class="label">Case study · Resilience &amp; disaster recovery</span>
+        <h3>When the river took out the internet</h3>
+        <p class="lead">The 2019 Arkansas River flood cut our only internet provider, and email and the field team's main app went down with it.</p>
+        <dl>
+          <div><dt>Problem</dt><dd>Everything ran in one building behind one connection. Field consultants, contractors and retail stores lost email and the home office for days.</dd></div>
+          <div><dt>What I did</dt><dd>Moved Exchange and the main web app to a colocation site over IPsec VPN, set up hybrid identity with Azure AD Connect, migrated to Microsoft 365, replicated with Veeam in both directions, and added a second ISP on a separate route.</dd></div>
+          <div><dt>Result</dt><dd>The next time the home office lost internet, email kept working.</dd></div>
+        </dl>
+        <div class="spec"><span>Colocation</span><span>IPsec VPN</span><span>Azure AD Connect</span><span>Microsoft 365</span><span>Veeam</span><span>Dual ISP</span></div>
+        <a class="more" href="https://github.com/capdevtech/flood-recovery-case-study" target="_blank" rel="noopener">Read the full case study on GitHub →</a>
+      </article>
+
+      <article class="study">
+        <span class="label">Case study · Security &amp; access control</span>
+        <h3>From everyone-sees-everything to least privilege</h3>
+        <p class="lead">Every user could open every file in the company, and the CFO kept confidential data on a thumb drive because there was nowhere safer.</p>
+        <dl>
+          <div><dt>Problem</dt><dd>Tampered SYSVOL logon scripts knocked out everyone's drives, and a permissions mistake at a share root locked the whole company out of its files.</dd></div>
+          <div><dt>What I did</dt><dd>Traced and rebuilt the scripts, locked down the firewall, recovered the share, then redesigned access around department security groups, a restricted CFO folder and Group Policy drive mapping.</dd></div>
+          <div><dt>Result</dt><dd>People saw only what their job required, and the structure carried through every server upgrade until 2021.</dd></div>
+        </dl>
+        <div class="spec"><span>Active Directory</span><span>NTFS permissions</span><span>Group Policy</span><span>Cisco ASA</span><span>Least privilege</span></div>
+        <a class="more" href="https://github.com/capdevtech/least-privilege-file-access-case-study" target="_blank" rel="noopener">Read the full case study on GitHub →</a>
+      </article>
+
+
+      <article class="study">
+        <span class="label">Case study · My lab, built like a small office · December 2026</span>
+        <h3>After the outage: a network that recovers on its own</h3>
+        <p class="lead">A short power outage was the test. Everything came back, but nobody could get on the network, which is the same gap most small offices have without knowing it.</p>
+        <dl>
+          <div><dt>Problem</dt><dd>The domain controller was a VM that didn't start on its own, and it also handed out IP addresses, so nothing on the network got an address. Everything sat on one flat network, and backups lived on a single server an attacker with admin rights could wipe.</dd></div>
+          <div><dt>What I did</dt><dd>Set VM startup order, moved DHCP to the FortiGate, and updated iDRAC, BIOS and RAID firmware. Split the network into management, staff, home and guest VLANs with firewall rules between them. Rebuilt backups on Veeam with nightly jobs, plus a hardened Linux repository: 14-day immutable copies, MFA, and its own time source outside the domain. Then tightened Active Directory: account lockout, 14-character minimum passwords, and a krbtgt reset.</dd></div>
+          <div><dt>Result</dt><dd>A full server restore tested in about four minutes, backups even a domain admin can't erase, and the network security score went from 74 (C) to 89 (B).</dd></div>
+        </dl>
+        <div class="spec"><span>VMware ESXi 8</span><span>FortiGate VLANs</span><span>UniFi</span><span>Veeam hardened repository</span><span>Immutability</span><span>Active Directory</span></div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<section id="projects">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Infrastructure &amp; security projects</h2>
+      <p>Hands-on builds that put the lessons from those case studies into code. Each one is public on GitHub.</p>
+    </div>
+
+    <article class="case">
+      <div>
+        <span class="num">Project 01 · Cloud security</span>
+        <h3>Secure Azure baseline</h3>
+        <p class="lead">A small, locked-down Azure environment written in Terraform, where the secure setting is the default and every exception is written down.</p>
+        <ul>
+          <li><b>Segmented network.</b> Web, app and data subnets with deny-by-default rules and no public IPs. Each tier can reach only the one next to it.</li>
+          <li><b>Least-privilege access.</b> Custom roles and a managed identity instead of Contributor on everything. Secrets live in Key Vault.</li>
+          <li><b>Checked on every change.</b> GitHub Actions runs Terraform validation and a Checkov security scan, and a Python script finds and fixes public storage.</li>
+        </ul>
+        <div class="spec"><span>Terraform</span><span>Azure</span><span>GitHub Actions</span><span>Checkov</span><span>Python</span></div>
+        <p style="margin:18px 0 0"><a class="more" style="font-weight:600;text-decoration:none" href="https://github.com/capdevtech/azure-secure-baseline" target="_blank" rel="noopener">See the code on GitHub →</a></p>
+      </div>
+      <figure class="shot">
+        <div class="arch" role="img" aria-label="Diagram: a virtual network with web, app and data subnets, each allowed to reach only the next tier, plus Key Vault, Log Analytics and least-privilege roles">
+          <div class="vnet">
+            <span class="label">Virtual network · no public IPs</span>
+            <div class="tier">
+              <div class="box"><b>snet-web</b><span>HTTPS from VNet only</span></div>
+              <div class="box"><b>snet-app</b><span>8443 from web only</span></div>
+              <div class="box"><b>snet-data</b><span>1433 from app only</span></div>
+            </div>
+            <div class="flow">web → app → data · everything else denied</div>
+          </div>
+          <div class="rail">
+            <div class="box"><b>Key Vault</b><span>RBAC, purge protection</span></div>
+            <div class="box"><b>Log Analytics</b><span>diagnostics + activity log</span></div>
+            <div class="box"><b>Custom roles</b><span>managed identity</span></div>
+          </div>
+        </div>
+        <figcaption>Architecture · three tiers, deny by default, logged centrally</figcaption>
+      </figure>
+    </article>
+
+    <div class="ideas" style="margin-top:24px">
+      <div class="idea"><span class="state">Planned</span><h3>Identity cleanup toolkit</h3><p>PowerShell scripts that find stale Active Directory and Microsoft 365 accounts, report who lacks MFA, and handle onboarding and offboarding.</p></div>
+      <div class="idea"><span class="state">Planned</span><h3>Incident response &amp; DR kit</h3><p>An incident response playbook, a disaster recovery runbook and a tabletop exercise, written for a small IT team.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="tools">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Tools I've built</h2>
+      <p>Software I wrote in 2026 for my consulting work at Capital Development Technologies. Screenshots show demo data.</p>
+    </div>
+
+    <article class="case">
+      <div>
+        <span class="num">Tool 01 · Field app</span>
+        <h3>CDT Field Kit</h3>
+        <p class="lead">One app for the phone, browser and desktop that replaces the notepad, the timesheet and the network binder.</p>
+        <ul>
+          <li><b>Timer with contract hours.</b> Tracks billable time per client against each IT Care plan's monthly hours, and exports CSV for invoicing.</li>
+          <li><b>Site documentation.</b> Builds a client-ready network document, including an auto-drawn diagram, straight from a scan.</li>
+          <li><b>Checklists and reference tools.</b> Onsite visits, server health checks, subnet calculator and more, all offline.</li>
+        </ul>
+        <div class="spec"><span>PWA</span><span>vanilla JS</span><span>offline-first</span><span>no build step</span><span>IIS</span></div>
+      </div>
+      <figure class="shot">
+        <img src="img/fieldkit-sites.jpg" alt="Field Kit Sites tab showing a client's network diagram with firewall, servers, cameras and workstations" loading="lazy">
+        <figcaption>Sites tab · network diagram drawn from scan data</figcaption>
+      </figure>
+    </article>
+
+    <article class="case">
+      <div>
+        <span class="num">Tool 02 · Security tool</span>
+        <h3>CDT NetScan</h3>
+        <p class="lead">A portable, read-only network security check. Plug into a client network, double-click, and get a graded report in about two minutes.</p>
+        <ul>
+          <li><b>Finds what's actually risky.</b> Open databases, Telnet, SMBv1, VNC with no password, default SNMP, expired or weak certificates.</li>
+          <li><b>Explains every finding</b> in plain English with a fix, so the report works for the business owner, not only the technician.</li>
+          <li><b>Built for client trust.</b> Records who authorized the scan, refuses public IPs, and can remove itself when done.</li>
+        </ul>
+        <div class="spec"><span>Go</span><span>single .exe</span><span>~2,100 lines</span><span>no admin, no Npcap</span><span>A–F grading</span></div>
+      </div>
+      <figure class="shot">
+        <img src="img/netscan-report.jpg" alt="NetScan HTML report with an F grade and a list of critical and high findings with fixes" loading="lazy">
+        <figcaption>Branded report · findings, why they matter, how to fix</figcaption>
+      </figure>
+    </article>
+
+    <article class="case">
+      <div>
+        <span class="num">Tool 03 · Monitoring service</span>
+        <h3>CDT Watchdog</h3>
+        <p class="lead">A Windows service that watches client sites around the clock and alerts me before something breaks. Running in production since December 2026.</p>
+        <ul>
+          <li><b>Eight check types.</b> Websites, SSL and domain expiry, ping, ports, backup freshness, disk space, and a weekly NetScan rerun.</li>
+          <li><b>Alerts people don't learn to ignore.</b> Batched outages, quiet hours, 24-hour reminders and a "recovered" message, by email and phone push notification.</li>
+          <li><b>Feeds the Field Kit.</b> Live status shows up on the same app the technician already has open.</li>
+        </ul>
+        <div class="spec"><span>Go</span><span>Windows service</span><span>Microsoft Graph</span><span>ntfy push</span><span>RDAP</span></div>
+      </div>
+      <figure class="shot">
+        <img src="img/watchdog-status.jpg" alt="Watchdog status page listing checks with OK, warning and down states" loading="lazy">
+        <figcaption>Status page · every check, its uptime and last result</figcaption>
+      </figure>
+    </article>
+
+    <article class="case">
+      <div>
+        <span class="num">Tool 04 · Operations</span>
+        <h3>Contract hours, at a glance</h3>
+        <p class="lead">The Field Kit's totals view answers the question every managed-services shop asks at month end: who used their hours, and who's over?</p>
+        <ul>
+          <li><b>Actual vs billable</b> by category and by client, for any date range.</li>
+          <li><b>Plan usage bars</b> show hours left or over for each client's monthly plan.</li>
+        </ul>
+        <div class="spec"><span>localStorage</span><span>CSV export</span><span>backup / restore</span></div>
+      </div>
+      <figure class="shot">
+        <img src="img/fieldkit-totals.jpg" alt="Field Kit Totals tab showing hours by category, contract hours used per client, and a time log" loading="lazy">
+        <figcaption>Totals tab · contract hours used this month</figcaption>
+      </figure>
+    </article>
+
+    <article class="case">
+      <div>
+        <span class="num">Tool 05 · Operations portal</span>
+        <h3>CDT Ops</h3>
+        <p class="lead">An internal web portal that shows the health of the whole network on one screen: backups, servers, Active Directory and every device on the network.</p>
+        <ul>
+          <li><b>Network inventory.</b> A nightly scan finds every device, flags new and unknown ones, and matches them to the asset list.</li>
+          <li><b>Backups and servers.</b> Hourly checks of Veeam jobs, datastores, disks, snapshots and pending reboots, with alerts through Watchdog.</li>
+          <li><b>AD watch.</b> Shows who changed privileged groups and recent failed sign-ins, so a change no one expected gets noticed.</li>
+          <li><b>Least privilege by design.</b> Read-only collector accounts, no stored passwords in the database, and Windows sign-in for admins only.</li>
+        </ul>
+        <div class="spec"><span>ASP.NET</span><span>SQL Server</span><span>PowerShell 7</span><span>Windows auth</span><span>IIS</span></div>
+      </div>
+      <figure class="shot">
+        <div style="padding:22px;font:13px/1.9 var(--f-mono);color:var(--muted)">
+          <div><b style="color:var(--ink)">ops portal</b> · pages</div>
+          <div>&#9679; Launchpad · consoles and status</div>
+          <div>&#9679; Network inventory · new, unknown, stale</div>
+          <div>&#9679; Backups · jobs, copies, restore tests</div>
+          <div>&#9679; Servers · disks, datastores, reboots</div>
+          <div>&#9679; AD watch · privileged changes, failed sign-ins</div>
+          <div>&#9679; Commands · searchable admin reference</div>
+        </div>
+        <figcaption>Pages in v1 · screenshot with demo data to come</figcaption>
+      </figure>
+    </article>
+
+    <div class="minor" style="margin-top:24px">
+      <div class="tile">
+        <div class="media">
+          <video src="img/cdt-logo.mp4" poster="img/cdt-logo-poster.jpg" autoplay muted loop playsinline aria-label="3D animated CDT logo"></video>
+        </div>
+        <div class="body">
+          <span class="label">Brand · 3D</span>
+          <h3>CDT logo and motion kit</h3>
+          <p>3D-animated logo rendered in Blender, plus intro and outro bumpers and square and vertical cuts for social.</p>
+        </div>
+      </div>
+      <div class="tile">
+        <div class="media"><img src="img/landing.jpg" alt="CDT landing page hero with animated threat board" loading="lazy"></div>
+        <div class="body">
+          <span class="label">Web</span>
+          <h3>CDT landing page</h3>
+          <p>Hand-written HTML and CSS with an animated threat board built from FBI IC3 loss figures. No frameworks, light and dark modes.</p>
+        </div>
+      </div>
+      <div class="tile">
+        <div class="media" style="background:var(--line)"><span class="label">private · no screenshot</span></div>
+        <div class="body">
+          <span class="label">Personal</span>
+          <h3>HomeHub dashboard</h3>
+          <p>A self-hosted morning dashboard on IIS and ASP.NET: calendar, inbox, weather, markets, bills and health history in one page.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
+
+
+<section id="experience">
+  <div class="wrap">
+    <div class="sec-head"><h2>Experience</h2><p>Leadership with my hands still on the keyboard.</p></div>
+    <div class="timeline">
+      <div class="row"><div class="when">2018 – now</div><div>
+        <h3>Owner / Principal, Capital Development Technologies</h3>
+        <p>IT consulting and custom applications for small businesses and nonprofits: network security architecture, a custom data-management app, and a website and media package for a custom jewelry retailer. Building the field tools above, and exploring AI services shaped by the NIST AI Risk Management Framework.</p>
+      </div></div>
+      <div class="row"><div class="when">2007 – 2021</div><div>
+        <h3>Director of Information Technology, a multi-division wholesale and retail company</h3>
+        <p>Promoted to Director within the first year. Ran IT for a corporate office, an independent sales team, a wholesale division and a group of retail stores, reporting to the CFO and ownership.</p>
+        <ul class="wins">
+          <li><b>ERP.</b> Owned Microsoft Dynamics across three divisions. Directed a $275,000, 18-month outsourced integration, then used it to make the case for bringing development in-house, which I funded through my own LLC.</li>
+          <li><b>Resilience.</b> Kept retail POS, inventory and card processing running through a 5-day ISP outage in the 2019 Arkansas River flood, then added a second fiber provider on a separate route. No further outages.</li>
+          <li><b>Security.</b> Layered security with zero successful breaches, PCI-DSS compliance for retail, web filtering that cut malware to one or two isolated cases, and phishing training that reached ownership too.</li>
+          <li><b>Modernization.</b> Moved staff and nationwide consultants from personal mailboxes to Office 365 with Azure AD Connect, and brought in ServiceNow and Bomgar for the help desk.</li>
+          <li><b>Governance.</b> Wrote the company's first IT policies and an annual "State of IT" report with build-vs-outsource cost analysis.</li>
+          <li><b>People.</b> Led a team of 2 to 4, and trained a hire with no IT background to run support for the largest retail division within two years.</li>
+        </ul>
+      </div></div>
+      <div class="row"><div class="when">2006 – 2007</div><div>
+        <h3>Systems Engineer II, Air Transport International · Application Developer (contract), Mainstream Technologies</h3>
+      </div></div>
+      <div class="row"><div class="when">2003 – 2006</div><div>
+        <h3>IT Support Specialist, Arkansas Department of Community Corrections</h3>
+        <p>Built a warehouse inventory app on my own initiative and received an agency award for it. Automated new-hire account setup from over 4 hours to about 20 minutes.</p>
+      </div></div>
+      <div class="row"><div class="when">Education</div><div>
+        <h3>B.S., Management Information Systems, University of Arkansas at Little Rock</h3>
+        <p>Currently studying for CompTIA Security+, with AWS Solutions Architect and CISSP to follow.</p>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<section id="skills">
+  <div class="wrap">
+    <div class="sec-head"><h2>What I work with</h2></div>
+    <div class="skills">
+      <div><h3>Leadership</h3><p>IT strategy and roadmaps, budgets and vendor management, policy and compliance, disaster recovery, small high-trust teams.</p></div>
+      <div><h3>Infrastructure</h3><p>Windows Server, VMware, Azure and Microsoft 365, Linux, IIS, Dell iDRAC and HPE iLO, Veeam.</p></div>
+      <div><h3>Security &amp; networking</h3><p>FortiGate, Cisco ASA, segmentation and VLANs, VPN, TLS and internal PKI, PCI-DSS, network assessments.</p></div>
+      <div><h3>Data &amp; development</h3><p>Microsoft Dynamics ERP, SQL Server, SSRS, Power BI, C# and .NET, Go, JavaScript, Python, PowerShell, Docker.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="ideas">
+  <div class="wrap">
+    <div class="sec-head"><h2>Ideas in progress</h2><p>Things I'm building next, or would build with the right partner.</p></div>
+    <div class="ideas">
+      <div class="idea"><span class="state">Running in-house</span><h3>Managed monitoring for small offices</h3><p>Watchdog plus weekly scans, sold as a flat monthly service with a plain-English report.</p></div>
+      <div class="idea"><span class="state">Exploring</span><h3>AI services for small business</h3><p>Practical AI tools for clients, with risk handled using the NIST AI Risk Management Framework.</p></div>
+      <div class="idea"><span class="state">Planned</span><h3>Curio Luxe storefront</h3><p>A full e-commerce build for antiques and collectibles: checkout, returns, sales tax and reporting.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="wrap contact">
+    <div>
+      <h2>Looking for an IT leader who still builds?</h2>
+      <p>I'm open to full-time IT leadership roles, on site in Arkansas or remote, and to consulting and custom tool projects.</p>
+    </div>
+    <div class="card">
+      <div><span class="label">Email</span><b>gsimp150@gmail.com</b></div>
+      <div><span class="label">LinkedIn</span><a href="https://www.linkedin.com/in/greg-simpson23" target="_blank" rel="noopener"><b>linkedin.com/in/greg-simpson23</b></a></div>
+      <div><span class="label">Company</span><a href="https://capital-tech.com" target="_blank" rel="noopener"><b>Capital Development Technologies</b></a></div>
+    </div>
+  </div>
+</section>
+
+<footer><div class="wrap">© 2026 GS Solutions · gssolutions.co</div></footer>
+</body>
+</html>
